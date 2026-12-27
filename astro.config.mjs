@@ -1,19 +1,17 @@
 // @ts-check
-import { createRequire } from 'node:module';
-import fs from 'node:fs';
+import { readThemeTokens } from './scripts/read-theme-tokens.mjs';
 import { defineConfig } from 'astro/config';
 
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 
-// シンタックスハイライトの配色もデザイントークンから引く。
-// Shiki のテーマはビルド時に解決されるため CSS 変数を参照できず、
-// ここで tokens.json を直接読んで組み立てている。
-const require = createRequire(import.meta.url);
-const tokens = JSON.parse(fs.readFileSync(require.resolve('@noa4021j/design-system/tokens.json'), 'utf8'));
-
-/** @param {Record<string, { $value: string }>} o */
-const flat = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => !k.startsWith('$')).map(([k, v]) => [k, v.$value]));
+// Shikiはビルド時にCSS変数を解決できないため、CSSトークンの具体値を読む。
+/** @param {'light' | 'dark'} theme */
+const codeColors = (theme) => {
+  const { color } = readThemeTokens(theme);
+  return Object.fromEntries(['bg', 'text', 'comment', 'keyword', 'function', 'type', 'string', 'meta']
+    .map(name => [name, color(`code-${name}`)]));
+};
 
 /**
  * デザインシステムの --code-* をそのまま写した TextMate テーマ
@@ -55,10 +53,26 @@ export default defineConfig({
     // （--shiki-light / --shiki-dark）で出力し、切替は global.css が担う。
     shikiConfig: {
       themes: {
-        light: codeTheme('noa-light', 'light', flat(tokens.color.code.light)),
-        dark: codeTheme('noa-dark', 'dark', flat(tokens.color.code.dark)),
+        light: codeTheme('omi-light', 'light', codeColors('light')),
+        dark: codeTheme('omi-dark', 'dark', codeColors('dark')),
       },
       defaultColor: false,
+      transformers: [{
+        name: 'omi-code-block',
+        root(root) {
+          const pre = root.children.find(node => node.type === 'element' && node.tagName === 'pre');
+          if (!pre || pre.type !== 'element') return;
+          const language = String(pre.properties.dataLanguage ?? '');
+          pre.properties.slot = 'source';
+          pre.properties.tabIndex = 0;
+          root.children = [{
+            type: 'element',
+            tagName: 'omi-code-block',
+            properties: { className: ['not-prose'], ...(language && !['plaintext', 'text'].includes(language) ? { language } : {}) },
+            children: [pre],
+          }];
+        },
+      }],
     }
   }
 });

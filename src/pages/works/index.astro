@@ -7,11 +7,8 @@ const works = (await getCollection("works")).sort((a, b) => a.data.order - b.dat
 ---
 
 <BaseLayout title="Works" description="noa4021j のプロダクト・実績一覧です。">
-  <div class="fade-in">
-    <p class="font-mono text-xs font-semibold uppercase tracking-wide text-muted">// works</p>
-    <h1 class="mt-2.5 text-title font-bold tracking-tight text-ink">Works</h1>
-  </div>
+  <omi-page-heading><p slot="eyebrow">// works</p><h1 slot="heading">Works</h1></omi-page-heading>
   <div class="mt-9 flex flex-col gap-18">
-    {works.map((work, i) => <WorkCard work={work} index={String(i + 1).padStart(2, "0")} class="reveal" />)}
+    {works.map((work, i) => <omi-reveal><WorkCard work={work} index={String(i + 1).padStart(2, "0")} /></omi-reveal>)}
   </div>
 </BaseLayout>
