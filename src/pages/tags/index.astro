@@ -14,17 +14,8 @@ const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
 ---
 
 <BaseLayout title="Tags" description="タグ別の記事一覧です。">
-  <p class="font-mono text-xs font-semibold uppercase tracking-wide text-muted">// tag index</p>
-  <h1 class="mt-2.5 text-title font-bold tracking-tight text-ink">Tags</h1>
-  <ul class="mt-9 flex flex-wrap gap-3">
-    {
-      tags.map(([tag, count]) => (
-        <li>
-          <a href={`/tags/${tag}`} class="tag-chip inline-flex items-center gap-1.5 rounded-pill border border-line px-4 py-2 font-mono text-sm text-muted">
-            {tag} <span class="text-xs text-ghost">{count}</span>
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+  <omi-page-heading><p slot="eyebrow">// tag index</p><h1 slot="heading">Tags</h1></omi-page-heading>
+  <omi-tag-list size="lg" class="mt-9">
+    <ul>{tags.map(([tag, count]) => <li><a class="card-link" href={`/tags/${tag}`}><omi-chip variant="pill">{tag} · {count}</omi-chip></a></li>)}</ul>
+  </omi-tag-list>
 </BaseLayout>

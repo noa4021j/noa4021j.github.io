@@ -1,3 +1,4 @@
+import { readThemeTokens } from "./read-theme-tokens.mjs";
 import { readFileSync, readdirSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,11 +18,12 @@ const fonts = [
   { name: "Noto Sans JP", data: fontBold, weight: 700, style: "normal" },
 ];
 
-// noa4021j design system tokens (light theme) — kept in sync with src/styles/tokens.css
-const COLOR_BG = "#fafaf7";
-const COLOR_INK = "#17181c";
-const COLOR_MUTED = "#6b6b6b";
-const COLOR_ACCENT = "#4a6a75";
+// サイトと同じデザインシステムのライト配色を使う。
+const { color } = readThemeTokens("light");
+const COLOR_BG = color("bg");
+const COLOR_INK = color("ink");
+const COLOR_MUTED = color("muted");
+const COLOR_ACCENT = color("accent");
 
 function ogImageElement({ title, category }) {
   return {

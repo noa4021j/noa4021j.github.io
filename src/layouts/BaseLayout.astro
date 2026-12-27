@@ -1,6 +1,5 @@
 ---
-import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
+import { getCollection } from "astro:content";
 import "../styles/global.css";
 
 interface Props {
@@ -12,6 +11,17 @@ interface Props {
 const { title, description, ogImagePath } = Astro.props;
 
 const siteName = "noa4021j";
+const navItems = [
+  { href: "/", label: "~/" },
+  { href: "/about", label: "./about" },
+  { href: "/works", label: "./works" },
+  { href: "/blog", label: "./blog" },
+];
+const currentPath = Astro.url.pathname;
+const isActive = (href: string) => href === "/" ? currentPath === "/" : currentPath === href || currentPath.startsWith(href + "/");
+const footerLinks = (await getCollection("socials", ({ id }) => ["x", "github", "rss"].includes(id)))
+  .sort((a, b) => a.data.order - b.data.order);
+const year = new Date().getFullYear();
 const pageTitle = `${title} | ${siteName}`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const ogImageURL = new URL(ogImagePath ?? "/og/default.png", Astro.site);
@@ -38,7 +48,7 @@ const ogImageURL = new URL(ogImagePath ?? "/og/default.png", Astro.site);
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+JP:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
@@ -54,50 +64,39 @@ const ogImageURL = new URL(ogImagePath ?? "/og/default.png", Astro.site);
       })();
     </script>
   </head>
-  <body class="font-sans flex min-h-screen flex-col antialiased relative">
-    {/* 背景効果: グリッド + グロー + グレイン。コンテンツの後ろに固定表示 */}
-    <div class="pointer-events-none fixed inset-x-0 top-0 z-0 h-[900px] overflow-hidden">
-      <div class="noa-bg-grid absolute inset-0"></div>
-      <div class="noa-bg-glow-a absolute left-[16%] top-[-260px] h-[560px] w-[920px]"></div>
-      <div class="noa-bg-glow-b absolute right-[2%] top-[-120px] h-[480px] w-[640px]"></div>
-    </div>
-    <div class="noa-bg-grain pointer-events-none fixed inset-0 z-40"></div>
-
-    <div class="relative z-10 flex min-h-screen flex-1 flex-col">
-      <Header />
-      <main class="mx-auto w-full max-w-3xl flex-1 px-6 py-12">
+  <body>
+    <omi-background></omi-background>
+    <div class="site-shell">
+      <omi-header>
+        <span slot="meta">Asia/Tokyo</span>
+        <omi-navigation slot="navigation" aria-label="メインナビゲーション">
+          {navItems.map(({ href, label }) => <a href={href} aria-current={isActive(href) ? "page" : undefined}>{label}</a>)}
+        </omi-navigation>
+        <omi-clock slot="actions" time-zone="Asia/Tokyo" label="JST"></omi-clock>
+        <omi-theme-toggle slot="actions" label="テーマ切替"></omi-theme-toggle>
+      </omi-header>
+      <main class="site-main">
         <slot />
       </main>
-      <Footer />
+      <omi-footer>
+        <span slot="build">// build 2026.07</span>
+        <span>&copy; {year} {siteName}</span>
+        {footerLinks.map(link => <a slot="links" href={link.data.url}>{link.id}</a>)}
+      </omi-footer>
     </div>
-
-    {/* .reveal 要素をスクロールで順次フェードインさせる共通オブザーバー */}
-    <script is:inline>
-      (function () {
-        function init() {
-          var els = document.querySelectorAll(".reveal:not(.on)");
-          if (!els.length) return;
-          var io = new IntersectionObserver(
-            function (entries) {
-              entries.forEach(function (entry) {
-                if (entry.isIntersecting) {
-                  entry.target.classList.add("on");
-                  io.unobserve(entry.target);
-                }
-              });
-            },
-            { threshold: 0.08, rootMargin: "0px 0px -40px 0px" }
-          );
-          els.forEach(function (el) {
-            io.observe(el);
-          });
-        }
-        if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", init);
-        } else {
-          init();
-        }
-      })();
+    <script>
+      import { defineElements, type OmiThemeToggle, type Theme } from "@noa4021j/design-system/browser";
+      // 初期テーマはheadで復元済み。登録後のUIに同期し、保存はサイト側で行う。
+      defineElements();
+      const toggle = document.querySelector<OmiThemeToggle>("omi-theme-toggle");
+      if (toggle) {
+        toggle.theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        toggle.addEventListener("theme-change", (event) => {
+          const { theme } = (event as CustomEvent<{ theme: Theme }>).detail;
+          document.documentElement.dataset.theme = theme;
+          try { localStorage.setItem("noa-portfolio-theme", theme); } catch {}
+        });
+      }
     </script>
   </body>
 </html>

@@ -87,10 +87,10 @@ pnpm dev
 CSS。
 
 ```css
-.noa-callout {
-  border: var(--noa-callout-border);
-  border-radius: var(--noa-callout-radius);
-  background: var(--noa-callout-bg);
+omi-callout {
+  --omi-callout-color: var(--accent);
+  --omi-callout-radius: var(--radius-md);
+  --omi-callout-pad: var(--space-4);
 }
 ```
 
@@ -110,4 +110,4 @@ CSS。
 
 # 8. まとめ
 
-以上が記事内で使える表現の一覧です。見た目の実体はすべて `@noa4021j/design-system` にあり、トークンを変更すればこの記事の表示も追従します。
+以上が記事内で使える表現の一覧です。本文の組版はサイトで行い、色や書体、コードブロックは `@noa4021j/design-system` に追従します。
